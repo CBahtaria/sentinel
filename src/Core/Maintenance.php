@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/../src/session.php';
+require_once __DIR__ . '/../session.php';
+require_once __DIR__ . '/../../includes/db_config.php';
 /**
  * UEDF SENTINEL v5.0 - System Maintenance
- * UMBUTFO ESWATINI DEFENCE FORCE
- * Complete system maintenance and optimization tools
+ * F3: DB credentials from env; no hardcoded root/empty-password fallback.
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
             case 'repair_tables':
                 try {
-                    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
+                    $pdo = sentinel_pdo();
                     $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
                     $repaired = 0;
                     
@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
             case 'reset_stats':
                 try {
-                    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
+                    $pdo = sentinel_pdo();
                     $pdo->exec("DELETE FROM audit_logs WHERE timestamp < DATE_SUB(NOW(), INTERVAL 90 DAY)");
                     $pdo->exec("OPTIMIZE TABLE audit_logs");
                     
@@ -145,7 +145,7 @@ $maintenance_mode = file_exists(__DIR__ . '/.maintenance');
 
 // Get system stats
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
+    $pdo = sentinel_pdo();
     
     $db_stats = [
         'size' => $pdo->query("SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) FROM information_schema.tables WHERE table_schema = 'uedf_sentinel'")->fetchColumn() ?: 0,

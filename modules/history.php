@@ -1,11 +1,12 @@
 <?php
-require_once '../includes/session.php';
-// Simple History Analysis
-if (session_status() == PHP_SESSION_NONE) 
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/db_config.php';
+// Simple History Analysis — F3: DB credentials from env only.
+if (session_status() == PHP_SESSION_NONE) session_start();
 if (!isset($_SESSION['user_id'])) { header('Location: ?module=login'); exit; }
 
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
+    $pdo = sentinel_pdo();
     $data = $pdo->query("
         SELECT DATE_FORMAT(detected_at, '%Y-%m') as month, COUNT(*) as count
         FROM threats GROUP BY month ORDER BY month DESC LIMIT 12

@@ -1,8 +1,9 @@
 <?php
-require_once '../includes/session.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/db_config.php';
 /**
  * UEDF SENTINEL v4.0 - Enhanced Drone Fleet Management
- * UMBUTFO ESWATINI DEFENCE FORCE
+ * F3: DB credentials from env; no hardcoded root/empty-password fallback.
  */
 
 
@@ -11,12 +12,11 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-require_once '../config/features.php';
+require_once __DIR__ . '/../config/features.php';
 
 // Get real drone data from database
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = sentinel_pdo();
     
     $drones = $pdo->query("SELECT * FROM drones ORDER BY last_seen DESC")->fetchAll(PDO::FETCH_ASSOC);
     $stats = $pdo->query("

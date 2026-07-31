@@ -4,31 +4,12 @@
  * Handles all API requests with improved routing, security, and error handling
  */
 
-// Enable error reporting for debugging (disable in production)
-error_reporting(E_ALL);
-ini_set('display_errors', '0');
-ini_set('log_errors', '1');
+// F4/F7/F8: shared security headers, CORS allowlist, display_errors gate.
+require_once __DIR__ . '/../includes/security-headers.php';
 
-// Set secure headers
+sentinel_apply_cors();
 header('Content-Type: application/json');
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: DENY');
 header('X-XSS-Protection: 1; mode=block');
-
-// CORS headers — no wildcard fallback; reject unknown origins.
-$allowed_origins = array_filter(array_map('trim', explode(',',
-    $_ENV['SENTINEL_CORS_ORIGINS'] ?? getenv('SENTINEL_CORS_ORIGINS')
-        ?? 'http://localhost,http://localhost:3000,http://localhost:8000'
-)));
-
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (in_array($origin, $allowed_origins, true)) {
-    header("Access-Control-Allow-Origin: {$origin}");
-} elseif ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(403);
-    exit();
-}
-// Non-preflight requests from unknown origins proceed without ACAO header.
 
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-API-Key');

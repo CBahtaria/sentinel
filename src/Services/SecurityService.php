@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/../src/session.php';
+require_once __DIR__ . '/../session.php';
+require_once __DIR__ . '/../../includes/db_config.php';
 /**
  * UEDF SENTINEL v5.0 - Security Center
- * UMBUTFO ESWATINI DEFENCE FORCE
- * 2FA, IP whitelisting, audit logs, and access control
+ * F3: DB credentials from env; no hardcoded root/empty-password fallback.
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -29,8 +29,8 @@ $accent = $role_colors[$role] ?? '#ff006e';
 
 // Get security data
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
-    
+    $pdo = sentinel_pdo();
+
     // Get users for access control
     $users = $pdo->query("SELECT id, username, full_name, role, two_factor_enabled, last_login FROM users ORDER BY id")->fetchAll();
     

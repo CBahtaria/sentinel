@@ -2,9 +2,9 @@
 /**
  * Run Database Optimization
  */
+require_once __DIR__ . '/../includes/db_config.php';
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = sentinel_pdo();
     
     echo "Running database optimization...\n\n";
     

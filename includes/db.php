@@ -1,26 +1,32 @@
 <?php
-// Database configuration
-$host = 'localhost';
-$username = 'root';
-$password = '';
-$database = 'uedf_sentinel';
+require_once __DIR__ . '/db_config.php';
 
-// Create connection
-$conn = new mysqli($host, $username, $password, $database);
+/**
+ * Legacy DB bootstrap (F3: no hardcoded credentials).
+ * Provides both mysqli ($conn) and PDO ($pdo) handles.
+ * Credentials come from environment; missing vars fail closed.
+ */
 
-// Check connection
+$sentinel_db_cfg = sentinel_db_config();
+
+$conn = @new mysqli(
+    $sentinel_db_cfg['host'],
+    $sentinel_db_cfg['user'],
+    $sentinel_db_cfg['pass'],
+    $sentinel_db_cfg['name']
+);
+
 if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+    error_log('FATAL: mysqli connection failed: ' . $conn->connect_error);
+    http_response_code(500);
+    exit('Database connection error');
 }
+$conn->set_charset('utf8mb4');
 
-// Set charset
-$conn->set_charset("utf8mb4");
-
-// Create PDO connection for advanced features
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$database;charset=utf8mb4", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch(PDOException $e) {
-    // Fallback - will use mysqli instead
+    $pdo = sentinel_pdo();
+} catch (PDOException $e) {
+    error_log('FATAL: PDO connection failed: ' . $e->getMessage());
+    http_response_code(500);
+    exit('Database connection error');
 }
-?>

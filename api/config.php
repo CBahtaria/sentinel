@@ -1,32 +1,16 @@
 <?php
 /**
- * UEDF SENTINEL v4.0 - API Configuration
+ * UEDF SENTINEL v5.0 - API Configuration
+ * F4: CORS allowlist from CORS_ALLOWED_ORIGINS env var (no wildcard).
+ * F8: security headers via shared include.
  */
 
+require_once __DIR__ . '/../includes/security-headers.php';
+
+sentinel_apply_cors();
 header('Content-Type: application/json');
-
-// CORS — allowlist only; never wildcard
-$allowed_origins = ['https://sentinel.uedf.gov.sz'];
-if (getenv('SENTINEL_ENV') === 'development') {
-    $allowed_origins[] = 'http://localhost:8080';
-    $allowed_origins[] = 'http://localhost:3000';
-}
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (in_array($origin, $allowed_origins, true)) {
-    header('Access-Control-Allow-Origin: ' . $origin);
-    header('Vary: Origin');
-}
-
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-
-// Security headers
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: DENY');
-header('Content-Security-Policy: default-src \'self\'');
-header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
-header('Referrer-Policy: no-referrer');
-header('X-Permitted-Cross-Domain-Policies: none');
 
 // Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -34,15 +18,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// API key — must be set via environment variable
-define('API_KEY', $_ENV['SENTINEL_API_KEY'] ?? throw new \RuntimeException('SENTINEL_API_KEY not set'));
+// F2: API key must be provided via env; fail closed with 500 if unset.
+$__sentinel_mobile_api_key = $_ENV['SENTINEL_MOBILE_API_KEY']
+    ?? getenv('SENTINEL_MOBILE_API_KEY')
+    ?: ($_ENV['SENTINEL_API_KEY'] ?? getenv('SENTINEL_API_KEY'));
+if (!$__sentinel_mobile_api_key) {
+    error_log('FATAL: SENTINEL_MOBILE_API_KEY not set');
+    http_response_code(500);
+    exit('Server configuration error');
+}
+define('API_KEY', $__sentinel_mobile_api_key);
 define('API_VERSION', 'v1.0');
 
-// Database configuration — loaded from environment; never hardcoded
-define('DB_HOST', $_ENV['DB_HOST'] ?? throw new \RuntimeException('DB_HOST not set'));
-define('DB_NAME', $_ENV['DB_NAME'] ?? throw new \RuntimeException('DB_NAME not set'));
-define('DB_USER', $_ENV['DB_USER'] ?? throw new \RuntimeException('DB_USER not set'));
-define('DB_PASS', $_ENV['DB_PASS'] ?? throw new \RuntimeException('DB_PASS not set'));
+// F3: DB credentials loaded from env; fail closed if unset.
+require_once __DIR__ . '/../includes/db_config.php';
+$__sentinel_db = sentinel_db_config();
+define('DB_HOST', $__sentinel_db['host']);
+define('DB_NAME', $__sentinel_db['name']);
+define('DB_USER', $__sentinel_db['user']);
+define('DB_PASS', $__sentinel_db['pass']);
 
 // Response function
 function sendResponse($data, $status = 200) {

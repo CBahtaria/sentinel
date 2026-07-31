@@ -1,13 +1,14 @@
 <?php
-require_once '../includes/session.php';
-// Simple Drone Control Panel
-if (session_status() == PHP_SESSION_NONE) 
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/db_config.php';
+// Simple Drone Control Panel — F3: DB credentials from env only.
+if (session_status() == PHP_SESSION_NONE) session_start();
 if (!isset($_SESSION['user_id'])) { header('Location: ?module=login'); exit; }
 if ($_SESSION['role'] !== 'commander') { die('Access Denied - Commander Only'); }
 
 // Get drones
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
+    $pdo = sentinel_pdo();
     $drones = $pdo->query("SELECT * FROM drones")->fetchAll();
 } catch (Exception $e) {
     $drones = [];

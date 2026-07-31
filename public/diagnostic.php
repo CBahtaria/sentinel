@@ -1,7 +1,6 @@
 ﻿<?php
-// COMPLETELY STANDALONE TEST - No dependencies on other files
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// F7: display_errors gated behind SENTINEL_DEBUG=1.
+require_once __DIR__ . '/../includes/security-headers.php';
 
 echo "<!DOCTYPE html>
 <html>

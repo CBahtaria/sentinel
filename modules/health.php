@@ -1,7 +1,9 @@
 <?php
-require_once '../includes/session.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/db_config.php';
 /**
  * UEDF SENTINEL v4.0 - System Health Dashboard
+ * F3: DB credentials from env; no hardcoded root/empty-password fallback.
  */
 
 
@@ -12,8 +14,7 @@ if (!isset($_SESSION['user_id'])) {
 
 // Get system stats from database
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = sentinel_pdo();
     
     $stats = [
         'users' => $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn(),

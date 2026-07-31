@@ -9,9 +9,8 @@ require_once 'includes/session.php';
 // Set time limit
 set_time_limit(300);
 
-// Error reporting
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// F7: Error display gated behind SENTINEL_DEBUG=1. Off by default.
+require_once __DIR__ . '/../includes/security-headers.php';
 
 // Start session
 if (session_status() === PHP_SESSION_NONE) {

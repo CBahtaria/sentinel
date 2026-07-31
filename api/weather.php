@@ -1,16 +1,21 @@
 <?php
 /**
  * UEDF SENTINEL - Weather Integration
+ * F2/F4/F8: API key from env; CORS allowlist + security headers via shared helper.
  */
 
-header('Content-Type: application/json');
-$_cors_allowed = ['https://sentinel.uedf.gov.sz'];
-if (getenv('SENTINEL_ENV') === 'development') { $_cors_allowed[] = 'http://localhost:8080'; $_cors_allowed[] = 'http://localhost:3000'; }
-$_cors_origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (in_array($_cors_origin, $_cors_allowed, true)) { header('Access-Control-Allow-Origin: ' . $_cors_origin); header('Vary: Origin'); }
+require_once __DIR__ . '/../includes/security-headers.php';
 
-// Your OpenWeatherMap API key
-$api_key = 'YOUR_API_KEY_HERE'; // Replace with your actual key
+sentinel_apply_cors();
+header('Content-Type: application/json');
+
+// OpenWeatherMap API key from environment. Fail closed if unset.
+$api_key = $_ENV['SENTINEL_WEATHER_API_KEY'] ?? getenv('SENTINEL_WEATHER_API_KEY');
+if (!$api_key) {
+    error_log('FATAL: SENTINEL_WEATHER_API_KEY not set');
+    http_response_code(500);
+    exit(json_encode(['error' => 'Weather service not configured']));
+}
 
 // Eswatini cities
 $cities = [

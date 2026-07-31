@@ -1,7 +1,6 @@
 ﻿<?php
-// Simple database and auth test
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// F7: display_errors gated behind SENTINEL_DEBUG=1.
+require_once __DIR__ . '/../includes/security-headers.php';
 
 echo "<h1>UEDF SENTINEL - System Test</h1>";
 

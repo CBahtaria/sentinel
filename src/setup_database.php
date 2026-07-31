@@ -8,9 +8,11 @@ echo "========================================\n";
 echo "UEDF SENTINEL v5.0 - Database Setup\n";
 echo "========================================\n\n";
 
+require_once __DIR__ . '/../includes/db_config.php';
 try {
-    // Connect to MySQL
-    $pdo = new PDO('mysql:host=localhost', 'root', '');
+    // Connect to MySQL — F3: DB credentials from env only.
+    $cfg = sentinel_db_config();
+    $pdo = new PDO("mysql:host={$cfg['host']}", $cfg['user'], $cfg['pass']);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     
     echo "[1/6] Connecting to MySQL...\n";

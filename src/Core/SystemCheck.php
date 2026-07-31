@@ -18,8 +18,9 @@ if (version_compare(phpversion(), '7.4.0', '>=')) {
 
 // Check MySQL connection
 echo "🔍 Checking MySQL connection...\n";
+require_once __DIR__ . '/../../includes/db_config.php';
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=uedf_sentinel', 'root', '');
+    $pdo = sentinel_pdo();
     echo "✅ MySQL connected successfully\n";
     
     // Check tables
