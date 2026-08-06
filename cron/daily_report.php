@@ -26,19 +26,21 @@ try {
     $uptime = '15 days, 7 hours';
     
     // Get drone statistics
-    $drone_stats = $db->query("
-        SELECT 
+    $stmt = $db->prepare("
+        SELECT
             COUNT(*) as total,
             SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END) as active,
             SUM(CASE WHEN status = 'STANDBY' THEN 1 ELSE 0 END) as standby,
             SUM(CASE WHEN status = 'MAINTENANCE' THEN 1 ELSE 0 END) as maintenance,
             AVG(battery_level) as avg_battery
         FROM drones
-    ")->fetch(PDO::FETCH_ASSOC);
-    
+    ");
+    $stmt->execute();
+    $drone_stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
     // Get threat statistics
-    $threat_stats = $db->query("
-        SELECT 
+    $stmt = $db->prepare("
+        SELECT
             COUNT(*) as total,
             SUM(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END) as active,
             SUM(CASE WHEN severity = 'CRITICAL' AND status = 'ACTIVE' THEN 1 ELSE 0 END) as critical,
@@ -46,17 +48,20 @@ try {
             SUM(CASE WHEN severity = 'MEDIUM' AND status = 'ACTIVE' THEN 1 ELSE 0 END) as medium,
             SUM(CASE WHEN severity = 'LOW' AND status = 'ACTIVE' THEN 1 ELSE 0 END) as low
         FROM threats
-    ")->fetch(PDO::FETCH_ASSOC);
-    
+    ");
+    $stmt->execute();
+    $threat_stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
     // Get node statistics
-    $node_count = $db->query("SELECT COUNT(*) FROM nodes WHERE status = 'ACTIVE'")->fetchColumn();
-    
+    $stmt = $db->prepare("SELECT COUNT(*) FROM nodes WHERE status = 'ACTIVE'");
+    $stmt->execute();
+    $node_count = $stmt->fetchColumn();
+
     // Get today's activity
-    $today_activity = $db->query("
-        SELECT COUNT(*) FROM audit_logs 
-        WHERE DATE(created_at) = CURDATE()
-    ")->fetchColumn();
-    
+    $stmt = $db->prepare("SELECT COUNT(*) FROM audit_logs WHERE DATE(created_at) = CURDATE()");
+    $stmt->execute();
+    $today_activity = $stmt->fetchColumn();
+
     // Compile stats for report
     $stats = [
         'total_drones' => $drone_stats['total'] ?: 0,
@@ -83,11 +88,13 @@ try {
     echo "   - Critical: {$stats['critical_threats']}\n\n";
     
     // Get all users with email addresses
-    $users = $db->query("
-        SELECT id, full_name, email, role 
-        FROM users 
+    $stmt = $db->prepare("
+        SELECT id, full_name, email, role
+        FROM users
         WHERE email IS NOT NULL AND email != ''
-    ")->fetchAll(PDO::FETCH_ASSOC);
+    ");
+    $stmt->execute();
+    $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     echo "👥 Found " . count($users) . " users with email addresses\n\n";
     

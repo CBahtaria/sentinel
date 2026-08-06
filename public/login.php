@@ -15,30 +15,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     
     try {
-        // Connect to database
-        $pdo = new PDO("mysql:host=localhost;dbname=uedf_sentinel;charset=utf8mb4", "root", "");
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        
-        // Get user from database
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
+        require_once __DIR__ . '/../includes/db_config.php';
+        $pdo = sentinel_pdo();
+
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? AND is_active = TRUE");
         $stmt->execute([$username]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         if ($user && password_verify($password, $user['password'])) {
-            // Set session with all user data
+            session_regenerate_id(true);
             setUserSession($user);
-            
-            // Update last login
-            $updateStmt = $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
-            $updateStmt->execute([$user['id']]);
-            
+
+            $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = ?")
+                ->execute([$user['id']]);
+
             header('Location: dashboard.php');
             exit;
         } else {
             $error = 'Invalid username or password';
         }
     } catch (PDOException $e) {
-        $error = 'Database error: ' . $e->getMessage();
+        error_log('Login DB error: ' . $e->getMessage());
+        $error = 'Authentication service unavailable';
     }
 }
 ?>
@@ -153,39 +151,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form method="POST">
             <div class="input-group">
                 <label>Username</label>
-                <input type="text" name="username" value="commander" required>
+                <input type="text" name="username" autocomplete="username" required>
             </div>
 
             <div class="input-group">
                 <label>Password</label>
-                <input type="password" name="password" value="Password123!" required>
+                <input type="password" name="password" autocomplete="current-password" required>
             </div>
 
             <button type="submit">LOGIN</button>
         </form>
 
-        <div class="credentials">
-            <div class="cred-row">
-                <span class="cred-user">commander</span>
-                <span class="cred-pass">Password123!</span>
-            </div>
-            <div class="cred-row">
-                <span class="cred-user">operator</span>
-                <span class="cred-pass">Password123!</span>
-            </div>
-            <div class="cred-row">
-                <span class="cred-user">analyst</span>
-                <span class="cred-pass">Password123!</span>
-            </div>
-            <div class="cred-row">
-                <span class="cred-user">viewer</span>
-                <span class="cred-pass">Password123!</span>
-            </div>
-        </div>
-
         <div class="info">
             BARTARIAN DEFENCE FORCE<br>
-            © 2026 | CLASSIFIED SYSTEM
+            ï¿½ 2026 | CLASSIFIED SYSTEM
         </div>
     </div>
 </body>

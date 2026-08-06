@@ -44,25 +44,7 @@ if (!$input) {
     $input = $_POST;
 }
 
-// API Authentication (simplified for demo)
-$authenticated = false;
-$api_key = $_SERVER['HTTP_X_API_KEY'] ?? $_GET['api_key'] ?? '';
-
-// Simple API key validation (in production, use database)
-$valid_api_keys = [
-    'live_ueNcDgRkYvWmQpLhJfKg' => 'commander',
-    'test_AbCdEfGhIjKlMnOpQrSt' => 'operator'
-];
-
-if (isset($valid_api_keys[$api_key])) {
-    $authenticated = true;
-    $api_user = $valid_api_keys[$api_key];
-} elseif (isset($_SESSION['user_id'])) {
-    $authenticated = true;
-    $api_user = $_SESSION['username'] ?? 'authenticated';
-}
-
-// Response function
+// Response helpers (defined before any early-exit paths)
 function sendResponse($data, $status = 200) {
     http_response_code($status);
     echo json_encode($data, JSON_PRETTY_PRINT);
@@ -77,13 +59,35 @@ function sendError($message, $status = 400) {
     ], $status);
 }
 
-// Database connection
+// Database connection — must come before authentication
+require_once __DIR__ . '/../includes/db_config.php';
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=BARTARIAN_sentinel', 'root', '');
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+    $pdo = sentinel_pdo();
+} catch (Exception $e) {
     sendError('Database connection failed', 503);
+}
+
+// API Authentication — validate key against api_keys table, never a hardcoded map
+$authenticated = false;
+$api_user = null;
+$api_key = $_SERVER['HTTP_X_API_KEY'] ?? $_GET['api_key'] ?? '';
+
+if ($api_key !== '') {
+    $stmt = $pdo->prepare("
+        SELECT u.username FROM api_keys k
+        JOIN users u ON k.user_id = u.id
+        WHERE k.api_key = ? AND u.is_active = TRUE AND u.is_deleted = FALSE
+        LIMIT 1
+    ");
+    $stmt->execute([$api_key]);
+    $row = $stmt->fetch();
+    if ($row) {
+        $authenticated = true;
+        $api_user = $row['username'];
+    }
+} elseif (isset($_SESSION['user_id'])) {
+    $authenticated = true;
+    $api_user = $_SESSION['username'] ?? 'authenticated';
 }
 
 // API Documentation endpoint

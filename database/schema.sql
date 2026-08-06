@@ -624,12 +624,10 @@ CREATE TABLE IF NOT EXISTS scheduled_tasks (
 -- DEFAULT DATA
 -- ============================================
 
--- Insert default users (password: Password123!)
-INSERT INTO users (username, password, full_name, email, role, two_factor_enabled, created_at) VALUES
-('commander', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gen. Bartaria', 'commander@uedf.sz', 'commander', 0, NOW()),
-('operator', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Maj. Dlamini', 'operator@uedf.sz', 'operator', 0, NOW()),
-('analyst', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Capt. Nkosi', 'analyst@uedf.sz', 'analyst', 0, NOW()),
-('viewer', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Lt. Mamba', 'viewer@uedf.sz', 'viewer', 0, NOW());
+-- Default users are NOT seeded here.
+-- Create the first admin via the SentinelAuth::createDefaultAdmin() bootstrap path,
+-- which reads SENTINEL_ADMIN_INITIAL_PASSWORD from the environment (or generates a
+-- random one logged to error_log on first boot). Change the password immediately.
 
 -- Insert default drones
 INSERT INTO drones (name, model, status, battery_level, flight_hours, current_lat, current_lng, altitude, speed, last_seen) VALUES
@@ -744,10 +742,8 @@ INSERT INTO audit_logs (user_id, username, action, category, details, ip_address
 (3, 'analyst', 'REPORT_EXPORT', 'report', '{"report_type":"threat","format":"pdf"}', '192.168.1.105', DATE_SUB(NOW(), INTERVAL 30 MINUTE)),
 (1, 'commander', 'LOGOUT', 'authentication', '{"method":"manual"}', '192.168.1.100', DATE_SUB(NOW(), INTERVAL 35 MINUTE));
 
--- Insert API keys
-INSERT INTO api_keys (user_id, api_key, name, permissions, rate_limit) VALUES
-(1, 'live_ueNcDgRkYvWmQpLhJfKg', 'Commander API Key', '{"*":true}', 1000),
-(2, 'test_AbCdEfGhIjKlMnOpQrSt', 'Operator API Key', '{"read":true,"write":false}', 100);
+-- API keys must be provisioned at runtime via the admin UI or management script.
+-- Never seed API keys in schema files — they would be committed to version control.
 
 -- Insert notification preferences
 INSERT INTO notification_preferences (user_id, type, channel, enabled) VALUES
